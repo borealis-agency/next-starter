@@ -4,6 +4,8 @@ This is a [Next.js](https://nextjs.org/) project created with [Borealis Next.js 
 
 Make sure you have [Volta](https://volta.sh/) installed in order to automatically use proper Node.js and npm versions while working on the project.
 
+Exact versions used by this project are set in `volta` field in `package.json`. Minimum versions are also set in `devEngines` field for tools that don't support Volta. npm refuses to run if your Node.js version doesn't match it and warns you if your npm version doesn't.
+
 All commands in any of the documentation in this project are ran from this project root, unless specified otherwise!
 
 ## Getting Started

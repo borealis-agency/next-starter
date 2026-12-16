@@ -1,4 +1,3 @@
-import { glob } from "glob";
 import fs from "node:fs";
 import path from "node:path";
 import SVGSpriter from "svg-sprite";
@@ -26,10 +25,10 @@ const hasRedundantIconWord = (iconFilePath) =>
  * Get relative paths of all SVG icon files.
  */
 const getAllSvgFilesPaths = () =>
-  glob.sync("./src/icons/**/*.svg", {
-    // Use posix flag to ensure that the paths returned are always in posix format (/) even on Windows
-    posix: true,
-  });
+  fs
+    .globSync("./src/icons/**/*.svg")
+    // Paths are returned with path separators of the operating system, so convert them to ensure that they are always in posix format (/) even on Windows
+    .map((iconFilePath) => iconFilePath.split(path.sep).join(path.posix.sep));
 
 /**
  * Generate Typescript string literal type from an array of strings.

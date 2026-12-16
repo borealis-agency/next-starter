@@ -31,15 +31,6 @@ export default defineConfig({
     stylesheet: "./src/styles/global.css",
     functions: ["mergeClassNames"],
   },
-  overrides: [
-    {
-      // VS Code snippets are JSON with comments, which doesn't officially allow trailing commas
-      files: ["*.code-snippets"],
-      options: {
-        trailingComma: "none",
-      },
-    },
-  ],
   // Files ignored by `.gitignore` are skipped automatically
   ignorePatterns: [".next", ".github", "src/paths/**"],
 });

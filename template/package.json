@@ -27,11 +27,10 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
-    "@types/node": "24.19.5",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "concurrently": "10.1.0",
-    "glob": "15.0.3",
     "lefthook": "2.3.3",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
@@ -41,8 +40,22 @@
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.15.0"
+    },
+    "packageManager": {
+      "name": "npm",
+      "version": "^12.2.3",
+      "onFail": "warn"
+    }
+  },
   "volta": {
-    "node": "24.24.0",
-    "npm": "11.21.3"
+    "node": "26.15.0",
+    "npm": "12.2.3"
+  },
+  "allowScripts": {
+    "lefthook": true
   }
 }
