@@ -1,6 +1,8 @@
 # Simple workflow that does these steps on pull request to certain branches:
-# 1. Install npm dependencies (with caching enabled)
-# 2. Run JS/TS linting
+# 1. Setup Node.js and npm versions this project is using
+# 2. Install npm dependencies (with caching enabled)
+# 3. Run JS/TS linting
+# 4. Run TypeScript type check
 
 name: Lint and typecheck
 
@@ -21,29 +23,34 @@ jobs:
     if: ${{ github.event_name == 'pull_request' }}
     steps:
         # Checkout code from repo
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
           # Fetch all history for all branches and tags (https://github.com/actions/checkout?tab=readme-ov-file#fetch-all-history-for-all-tags-and-branches)
           fetch-depth: 0
 
-        # Setup Node.js to be used inside this runner
+        # Setup Node.js to be used inside this runner. Version is automatically read from `volta.node` field in `package.json`
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version-file: "package.json"
           cache: "npm"
           cache-dependency-path: package-lock.json
 
+        # Node.js comes with its own version of npm, so install the version this project is using (`volta.npm` field in `package.json`)
+        # This makes sure that dependencies are installed the same way as they are during development
+      - name: Setup npm
+        run: npm install --global "npm@$(node --print "require('./package.json').volta.npm")"
+
       - name: Install npm packages
         # We don't need audit during CI. Also, prefer locally cached dependencies if that's possible
         run: npm ci --prefer-offline --no-audit
 
-        # Lint code using Biome (https://biomejs.dev/)
-        # Disable formatting checks, because we don't want to fail the CI if the code is not formatted. We assume it is formatted because of pre-commit hooks
-        # We specifically use "ci" command from Biome to ensure reporting is done in a CI-friendly way
+        # Lint code using Oxlint (https://oxc.rs/docs/guide/usage/linter)
+        # Formatting isn't checked here, because we don't want to fail the CI if the code is not formatted. We assume it is formatted because of pre-commit hooks
+        # We run the same npm script that is used locally and only switch to "github" output format to ensure reporting is done in a CI-friendly way (problems are shown as annotations on the pull request)
       - name: Lint code
-        run: npx biome ci --formatter-enabled=false --error-on-warnings --files-ignore-unknown=true src/
+        run: npm run lint -- --format=github
         if: ${{ success() || failure() }}
 
         # Run TypeScript to check if types are valid inside the project

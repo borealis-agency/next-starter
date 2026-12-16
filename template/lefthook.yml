@@ -1,6 +1,12 @@
-# Format files just before git commit runs
+# yaml-language-server: $schema=https://json.schemastore.org/lefthook.json
+
 pre-commit:
-  commands:
-    check:
-      glob: "*.{js,ts,cjs,mjs,d.cts,d.mts,jsx,tsx,json,jsonc}"
-      run: npx biome format --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files} && git update-index --again
+  jobs:
+    # Format staged files just before git commit runs and add formatted files back to the commit
+    - name: format
+      run: npx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+
+    - name: lint
+      glob: "*.{js,jsx,ts,tsx}"
+      run: npm run lint

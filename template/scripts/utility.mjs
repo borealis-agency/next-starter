@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,33 +10,20 @@ export const projectSourceFolder = path.resolve(projectRootFolder, "./src");
  * Check if folder exists, if it doesn't create it.
  */
 export const ensureFolderExists = (folderPath) => {
-	if (!existsSync(folderPath)) {
-		mkdirSync(folderPath);
-	}
+  if (!existsSync(folderPath)) {
+    mkdirSync(folderPath);
+  }
 };
 
 /**
- * Check if file exists, if it doesn't create it.
+ * Write a file only if it doesn't exist yet. Returns `true` if the file was created.
  */
-export const ensureFileExists = (filePath) => {
-	let didItExist = true;
+export const writeFileOnce = (filePath, content) => {
+  if (existsSync(filePath)) {
+    return false;
+  }
 
-	if (!existsSync(filePath)) {
-		writeFileSync(filePath, "");
-		didItExist = false;
-	}
+  writeFileSync(filePath, content);
 
-	return didItExist;
-};
-
-/**
- * Append a line of text to a file only if that file doesn't already contain that line of text. If file doesn't exist, it will be created.
- */
-export const appendToFileOnce = (file, content) => {
-	const didFileExist = ensureFileExists(file);
-	const fileContents = readFileSync(file);
-
-	if (!fileContents.includes(content)) {
-		writeFileSync(file, `${fileContents}${didFileExist ? "\n" : ""}${content}`);
-	}
+  return true;
 };

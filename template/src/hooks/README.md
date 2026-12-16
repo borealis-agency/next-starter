@@ -19,17 +19,21 @@ Hooks should be named starting with "use". This is a common React convention and
 
 One custom hook should be present per file.
 
-## Generator
+## Creating a hook
 
-Hooks do have a custom generator available that will take care of bootstrapping and updating required files.
+Name the file in kebab-case (`use-custom-hook-name.ts`) and name the hook inside it using camelCase (`useCustomHookName`). Hooks are exported as named exports.
 
-To generate a custom hook, run this command:
+```ts
+// `use-custom-hook-name.ts`
+type UseCustomHookNameOptions = {
+  property: string;
+};
 
-```bash
-npx hygen hook new use-custom-hook-name
+export const useCustomHookName = ({ property }: UseCustomHookNameOptions) => {
+  // Implementation details would go here
+  return property;
+};
 ```
-
-> Replace "use-custom-hook-name" with the name you want to give to your custom hook.
 
 ## Component specific hooks
 

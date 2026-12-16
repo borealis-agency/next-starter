@@ -1,0 +1,97 @@
+# Workflow that checks if the template works "out of the box". It does these steps:
+# 1. Setup Node.js and npm versions the template is using
+# 2. Create a new project from the template with create-next-app, the same way it is done with the command from `README.md`
+# 3. Check formatting, run linting, run TypeScript type check and build the created project
+# 4. Check that none of these commands changed files that came with the template
+#
+# This workflow is in the root of the repo on purpose. Workflows inside `/template` folder are copied to created projects, so GitHub doesn't run them for this repo.
+
+name: Test template
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  # Name of the project (and its folder) that is created from the template
+  PROJECT_NAME: test-project
+  # Template is downloaded from GitHub the same way as it is for a real user, but from the commit that started this workflow instead of `main` branch
+  # For pull requests this is the result of merging the pull request into its target branch
+  TEMPLATE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}/template
+
+jobs:
+  test-template:
+    name: Create project from template and check it
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+        # Repo is checked out only to read Node.js and npm versions from `template/package.json`. Project itself is created from `TEMPLATE_URL`
+      - uses: actions/checkout@v7
+
+        # Setup Node.js to be used inside this runner. Version is automatically read from `volta.node` field in `template/package.json`
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: "template/package.json"
+          # Template doesn't have a lockfile, so there is nothing that npm cache could be based on
+          package-manager-cache: false
+
+        # Node.js comes with its own version of npm, so install the version the template is using (`volta.npm` field in `template/package.json`)
+      - name: Setup npm
+        run: npm install --global "npm@$(node --print "require('./template/package.json').volta.npm")"
+
+        # create-next-app makes the first Git commit in the created project. Without Git user that commit fails and the project is silently left without Git repo
+      - name: Setup Git user
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+        # Same command as in `README.md`, without `volta run` (Node.js and npm are already set up above) and with project name passed in, because there is nobody to type it in
+        # Project is created outside of the checked out repo, because create-next-app doesn't create Git repo inside of another Git repo
+        # This also installs npm dependencies
+      - name: Create project from template
+        id: create
+        working-directory: ${{ runner.temp }}
+        run: npx --yes create-next-app@latest --use-npm --example "$TEMPLATE_URL" "$PROJECT_NAME"
+
+        # All checks below run even if one of them fails, so every problem is reported in a single run
+        # Pre-commit hook formats files, so if the template isn't formatted, first commit in a new project changes lines that have nothing to do with that commit
+      - name: Check formatting
+        working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
+        run: npx oxfmt --check
+        if: ${{ !cancelled() && steps.create.outcome == 'success' }}
+
+      - name: Lint code
+        working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
+        run: npm run lint
+        if: ${{ !cancelled() && steps.create.outcome == 'success' }}
+
+      - name: Run TypeScript type check
+        working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
+        run: npm run typecheck
+        if: ${{ !cancelled() && steps.create.outcome == 'success' }}
+
+      - name: Build project
+        working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
+        run: npm run build
+        if: ${{ !cancelled() && steps.create.outcome == 'success' }}
+
+        # Commands above generate files (e.g. `src/paths/$path.ts`). If a generated file that comes with the template is out of date, it shows up here as changed
+        # This also fails if create-next-app didn't create Git repo
+      - name: Check that files from template are unchanged
+        working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
+        run: |
+          changedFiles="$(git status --porcelain)"
+
+          if [ -n "$changedFiles" ]; then
+            echo "::error::These files are changed or created after creating and building the project:"
+            echo "$changedFiles"
+            git diff
+            exit 1
+          fi
+        if: ${{ !cancelled() && steps.create.outcome == 'success' }}

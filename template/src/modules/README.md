@@ -37,22 +37,10 @@ Here is a simple directory structure example of an "authentication" module that 
 
 > This example includes some random "other-module" as well just to showcase that each module has same structure, but doesn't need to have all the same folders if it doesn't require particular resource (asset, component, type etc.)
 
-## Generators
+## Creating a module resource
 
-Only component generator is available at the moment for modules. If any other type of resource needs to be created inside the module, it needs to be created manually.
+Modules don't require any setup. Create a folder for the module inside `/src/modules` and add resources to it the same way you would add them to the root of the project, by following the documentation inside the folder for that type of resource (`/src/components`, `/src/hooks` etc.).
 
-### Component
+Name module folders in kebab-case. If module name contains multiple words (e.g. image editor, video processing), separate them with hyphens (`image-editor`, `video-processing`).
 
-To generate a component inside a specific module, run this command. Make sure to name the module with all lowercase letters and name the component using PascalCase.
-
-```bash
-npx hygen component module modulename/my-component
-```
-
-> This command will create the required module folder if it doesn't exist yet.
-
-If module name contains multiple words (e.g. image editor, video processing), it should be named with hyphens in this generator command:
-
-```bash
-npx hygen component module module-name/my-component
-```
+For example, a component named `MyComponent` inside `image-editor` module goes into `/src/modules/image-editor/components/my-component.tsx`.

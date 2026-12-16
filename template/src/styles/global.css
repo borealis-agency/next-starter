@@ -1,3 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/*
+	Custom Tailwind theme goes here. Tailwind v4 is configured in CSS, there is no `tailwind.config.ts`.
+	Values added to `@theme` extend the default Tailwind theme. To drop the defaults of a namespace and use only custom values, reset it first (e.g. `--color-*: initial;`).
+
+	!!!! Make sure to update tailwind-merge config in `src/utility/classes.ts` when adding values to custom Tailwind theme. This will ensure tailwind-merge recognizes custom theme values and merges them properly.
+*/
+@theme {
+}
