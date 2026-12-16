@@ -24,7 +24,7 @@ Desired behavior for the generated API client is that API endpoints belonging to
 
 For example, for an endpoint `/users/projects`, the desired way to use the API client is to have that endpoint accessible as `ApiClient.users.projectsList()` instead of it being at the root like `ApiClient.projectsList()`. Using "namespaced" groups of API endpoints also prevents potential conflicts that could occur if multiple endpoints with the same name would have to be generated at the root of the API client (e.g. `/users/projects` and `/companies/projects`).
 
-API client generator automatically creates a file `/src/api/api-client.ts` which creates an instance of API client that should be used within the app. If you need to adjust any `axios` settings for that ApiClient, this is the place to do it.
+API client generator automatically creates a file `/src/api/api-client.ts` which creates an instance of API client that should be used within the app. If you need to adjust any `axios` settings for that ApiClient, this is the place to do it. It also creates `/src/api/index.ts` which is the single entry point for all API code. Both of these files are only created if they don't exist yet, so they are never overwritten when you update the API client later.
 
 ### SSL errors while generating API client configuration
 

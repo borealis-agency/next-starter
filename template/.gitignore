@@ -34,9 +34,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
-# Ignore eslint reports used for CI in case someone generates them locally
-eslint_report.json
-
 # Ignore any compressed archives we might create with build process
 *.zip
 *.7z
@@ -48,4 +45,4 @@ eslint_report.json
 public/icon-sprite/icon-symbols-example.html
 
 # This is ignored by next.js default template generator
-next.env.d.ts
+next-env.d.ts

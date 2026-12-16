@@ -39,11 +39,11 @@ jobs:
         # We don't need audit during CI. Also, prefer locally cached dependencies if that's possible
         run: npm ci --prefer-offline --no-audit
 
-        # Lint code using Biome (https://biomejs.dev/)
-        # Disable formatting checks, because we don't want to fail the CI if the code is not formatted. We assume it is formatted because of pre-commit hooks
-        # We specifically use "ci" command from Biome to ensure reporting is done in a CI-friendly way
+        # Lint code using Oxlint (https://oxc.rs/docs/guide/usage/linter)
+        # Formatting isn't checked here, because we don't want to fail the CI if the code is not formatted. We assume it is formatted because of pre-commit hooks
+        # We run the same npm script that is used locally and only switch to "github" output format to ensure reporting is done in a CI-friendly way (problems are shown as annotations on the pull request)
       - name: Lint code
-        run: npx biome ci --formatter-enabled=false --error-on-warnings --files-ignore-unknown=true src/
+        run: npm run lint -- --format=github
         if: ${{ success() || failure() }}
 
         # Run TypeScript to check if types are valid inside the project

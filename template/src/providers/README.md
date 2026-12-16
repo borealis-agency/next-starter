@@ -64,9 +64,7 @@ export const SidebarStateProvider = ({ children }: ComponentWithChildren) => {
   // Implementation details would go here
 
   const providerValue: SidebarStateContextValue = useMemo(() => {
-    return {
-
-    };
+    return {};
   }, []);
 
   return <SidebarStateContext.Provider value={providerValue}>{children}</SidebarStateContext.Provider>;

@@ -1,41 +1,48 @@
 {
-	"files.trimTrailingWhitespace": true,
-	"[json]": {
-		"editor.defaultFormatter": "biomejs.biome",
-		"editor.formatOnSave": true,
-		"editor.quickSuggestions": {
-			"strings": true
-		}
-	},
-	"[jsonc]": {
-		"editor.defaultFormatter": "biomejs.biome",
-		"editor.formatOnSave": true,
-		"editor.quickSuggestions": {
-			"strings": true
-		}
-	},
-	"[javascript]": {
-		"editor.defaultFormatter": "biomejs.biome",
-		"editor.formatOnSave": true
-	},
-	"[javascriptreact]": {
-		"editor.defaultFormatter": "biomejs.biome",
-		"editor.formatOnSave": true
-	},
-	"[typescript]": {
-		"editor.defaultFormatter": "biomejs.biome",
-		"editor.formatOnSave": true
-	},
-	"[typescriptreact]": {
-		"editor.defaultFormatter": "biomejs.biome",
-		"editor.formatOnSave": true
-	},
-	"[css]": {
-		"editor.defaultFormatter": "vscode.css-language-features",
-		"editor.formatOnSave": true
-	},
-	"typescript.tsdk": "node_modules/typescript/lib",
-	"typescript.enablePromptUseWorkspaceTsdk": true,
-	"typescript.preferences.preferTypeOnlyAutoImports": true,
-	"typescript.preferences.autoImportFileExcludePatterns": ["postcss", "next/router/**", "next/dist/client/router/**", "radix-ui", "react-aria", "recharts"]
+  "files.trimTrailingWhitespace": true,
+  "[json]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.quickSuggestions": {
+      "strings": true
+    }
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.quickSuggestions": {
+      "strings": true
+    }
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true
+  },
+  "[css]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true
+  },
+  // Tailwind IntelliSense doesn't know about our custom function for class names, so this is what makes autocomplete work inside `mergeClassNames(...)`
+  "tailwindCSS.experimental.classRegex": [["mergeClassNames\\(([\\S\\s]*?)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"]],
+  "js/ts.preferences.preferTypeOnlyAutoImports": true,
+  "js/ts.preferences.autoImportFileExcludePatterns": ["postcss", "next/router/**", "next/dist/client/router/**", "radix-ui", "react-aria", "recharts"]
 }

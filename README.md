@@ -14,7 +14,7 @@ Template that is actually used by [create-next-app](https://www.npmjs.com/packag
 
 Project generator command below assumes you have [Volta](https://volta.sh/) installed. Volta is used for easy Node.js and npm version management and the ability to run this command with appropriate Node.js and npm versions.
 
-> If you don't have Volta installed, please make sure you are using Node.js v20.x and npm v10.x when using this template with create-next-app command. Volta is still highly advised because it makes all of this way easier.
+> If you don't have Volta installed, please make sure you are using Node.js v24.x and npm v11.x when using this template with create-next-app command. Volta is still highly advised because it makes all of this way easier.
 
 ## Getting Started
 
@@ -25,12 +25,12 @@ Please make sure to follow all steps here. Each step is important to properly se
 Invoke [create-next-app](https://www.npmjs.com/package/create-next-app) using this command:
 
 ```bash
-volta run --node 20 --npm 10 npx --yes create-next-app@latest --use-npm --example https://github.com/borealis-agency/next-starter/tree/main/template
+volta run --node 24 --npm 11 npx --yes create-next-app@latest --use-npm --example https://github.com/borealis-agency/next-starter/tree/main/template
 ```
 
 This will ask you for your project name and will create a folder with that name for you. If you have a project called "Petfood Webshop", just type "petfood-webshop" and that folder will automatically be created.
 
-> This command will make sure that this template is created using Node.js v20.x and npm v10.x. This is important because this command also installs npm dependencies and we want to install these with proper Node.js and npm versions.
+> This command will make sure that this template is created using Node.js v24.x and npm v11.x. This is important because this command also installs npm dependencies and we want to install these with proper Node.js and npm versions.
 
 ## Allow VSCode to use specific Typescript version
 
