@@ -23,6 +23,8 @@ env:
   # Template is downloaded from GitHub the same way as it is for a real user, but from the commit that started this workflow instead of `main` branch
   # For pull requests this is the result of merging the pull request into its target branch
   TEMPLATE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}/template
+  # By default, mise doesn't read versions from package.json
+  MISE_IDIOMATIC_VERSION_FILE_ENABLE_TOOLS: node,npm
 
 jobs:
   test-template:
@@ -33,17 +35,12 @@ jobs:
         # Repo is checked out only to read Node.js and npm versions from `template/package.json`. Project itself is created from `TEMPLATE_URL`
       - uses: actions/checkout@v7
 
-        # Setup Node.js to be used inside this runner. Version is automatically read from `volta.node` field in `template/package.json`
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        # Install Node.js and npm versions the template is using with mise (https://mise.jdx.dev/). Versions are read from `devEngines` field in `template/package.json`
+        # mise adds them to PATH for all steps below, so they are used outside of `template` folder too
+      - name: Setup Node.js and npm
+        uses: jdx/mise-action@v5
         with:
-          node-version-file: "template/package.json"
-          # Template doesn't have a lockfile, so there is nothing that npm cache could be based on
-          package-manager-cache: false
-
-        # Node.js comes with its own version of npm, so install the version the template is using (`volta.npm` field in `template/package.json`)
-      - name: Setup npm
-        run: npm install --global "npm@$(node --print "require('./template/package.json').volta.npm")"
+          working_directory: template
 
         # create-next-app makes the first Git commit in the created project. Without Git user that commit fails and the project is silently left without Git repo
       - name: Setup Git user
@@ -51,7 +48,7 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-        # Same command as in `README.md`, without `volta run` (Node.js and npm are already set up above) and with project name passed in, because there is nobody to type it in
+        # Same command as in `README.md`, without `mise exec` (Node.js and npm are already set up above) and with project name passed in, because there is nobody to type it in
         # Project is created outside of the checked out repo, because create-next-app doesn't create Git repo inside of another Git repo
         # This also installs npm dependencies
       - name: Create project from template
