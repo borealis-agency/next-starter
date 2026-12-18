@@ -12,7 +12,7 @@ Template that is actually used by [create-next-app](https://www.npmjs.com/packag
 
 ## Testing the template
 
-Every pull request and every push to `main` branch runs "Test template" workflow (`.github/workflows/test-template.yml`). It creates a new project from the template with the same create-next-app command as below and then checks formatting, runs linting, runs TypeScript type check and builds the created project. This makes sure that the template works "out of the box".
+Every pull request and every push to `main` branch runs "Test template" workflow (`.github/workflows/test-template.yml`). It creates a new project from the template with the same create-next-app command as below and then checks formatting, runs linting, runs TypeScript type check and builds the created project. It also builds a Docker image of the created project with its `Dockerfile`, runs it and checks that the page and static files load. This makes sure that the template works "out of the box".
 
 ## Requirements
 

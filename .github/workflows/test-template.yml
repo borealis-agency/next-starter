@@ -2,7 +2,8 @@
 # 1. Setup Node.js and npm versions the template is using
 # 2. Create a new project from the template with create-next-app and install npm dependencies, the same way it is done with the commands from `README.md`
 # 3. Check formatting, run linting, run TypeScript type check and build the created project
-# 4. Check that none of these commands changed files that came with the template
+# 4. Build Docker image of the created project, run it and check that the page and static files load
+# 5. Check that none of these commands changed files that came with the template
 #
 # This workflow is in the root of the repo on purpose. Workflows inside `/template` folder are copied to created projects, so GitHub doesn't run them for this repo.
 
@@ -84,6 +85,37 @@ jobs:
         working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
         run: npm run build
         if: ${{ !cancelled() && steps.create.outcome == 'success' }}
+
+        # Build the image the same way as described in template's `README.md`
+      - name: Build Docker image
+        id: docker-build
+        working-directory: ${{ runner.temp }}/${{ env.PROJECT_NAME }}
+        run: docker build -t "$PROJECT_NAME" .
+        if: ${{ !cancelled() && steps.create.outcome == 'success' }}
+
+        # Standalone output doesn't include static files, so Dockerfile copies them separately. Check that the page, a file from `.next/static` and a file from `public` all load
+      - name: Run Docker image and check that the app works
+        run: |
+          docker run --detach --name app --publish 3000:3000 "$PROJECT_NAME"
+
+          # Wait for the server to start
+          for attempt in $(seq 1 30); do
+            curl --silent --fail --output /dev/null http://localhost:3000/ && break
+            sleep 1
+          done
+
+          staticFile="$(curl --silent --fail http://localhost:3000/ | grep --only-matching '/_next/static/[^"]*' | head -n 1)"
+          if [ -z "$staticFile" ]; then
+            echo "::error::Page didn't load or has no links to files in /_next/static"
+            docker logs app
+            exit 1
+          fi
+
+          for path in / "$staticFile" /borealis-logo-icon-red.svg; do
+            echo "Checking $path"
+            curl --silent --show-error --fail --output /dev/null "http://localhost:3000$path" || { docker logs app; exit 1; }
+          done
+        if: ${{ !cancelled() && steps.docker-build.outcome == 'success' }}
 
         # Commands above generate files (e.g. `src/paths/$path.ts`). If a generated file that comes with the template is out of date, it shows up here as changed
         # This also fails if create-next-app didn't create Git repo
