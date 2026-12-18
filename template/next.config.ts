@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   output: "standalone",
   productionBrowserSourceMaps: false,
+  experimental: {
+    // Use Rust port of React Compiler that runs inside Turbopack, instead of Babel plugin (`babel-plugin-react-compiler` isn't needed)
+    // https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler
+    // Next.js throws an error if this option is enabled without Turbopack. `next dev` and `next build` set `TURBOPACK` env variable,
+    // but other tools that load this config (e.g. pathpida in `generate:paths` script) don't, so the option is enabled only when it is set
+    turbopackRustReactCompiler: Boolean(process.env.TURBOPACK),
+  },
 };
 
 export default nextConfig;
