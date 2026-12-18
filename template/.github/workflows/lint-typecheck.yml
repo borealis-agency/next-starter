@@ -1,6 +1,6 @@
 # Simple workflow that does these steps on pull request to certain branches:
 # 1. Setup Node.js and npm versions this project is using
-# 2. Install npm dependencies
+# 2. Install npm dependencies (with caching enabled)
 # 3. Run JS/TS linting
 # 4. Run TypeScript type check
 
@@ -37,6 +37,15 @@ jobs:
         # This makes sure that dependencies are installed the same way as they are during development
       - name: Setup Node.js and npm
         uses: jdx/mise-action@v5
+
+        # Cache npm's download cache (not `node_modules`, which `npm ci` deletes anyway). Cache is reused until `package-lock.json` changes
+        # If it changes, the newest cache is restored and only new packages are downloaded
+      - name: Cache npm packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-${{ runner.os }}-
 
       - name: Install npm packages
         # We don't need audit during CI. Also, prefer locally cached dependencies if that's possible

@@ -1,6 +1,6 @@
 # Workflow that checks if the template works "out of the box". It does these steps:
 # 1. Setup Node.js and npm versions the template is using
-# 2. Create a new project from the template with create-next-app, the same way it is done with the command from `README.md`
+# 2. Create a new project from the template with create-next-app and install npm dependencies, the same way it is done with the commands from `README.md`
 # 3. Check formatting, run linting, run TypeScript type check and build the created project
 # 4. Check that none of these commands changed files that came with the template
 #
@@ -48,13 +48,20 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-        # Same command as in `README.md`, without `mise exec` (Node.js and npm are already set up above) and with project name passed in, because there is nobody to type it in
+        # Same commands as in `README.md`, with project name passed in, because there is nobody to type it in
         # Project is created outside of the checked out repo, because create-next-app doesn't create Git repo inside of another Git repo
-        # This also installs npm dependencies
+        # `mise install` and `npm install` run inside the created project, so mise uses versions from its `package.json`
+        # create-next-app makes the first Git commit before dependencies are installed, so `package-lock.json` is committed afterwards, as `README.md` says
       - name: Create project from template
         id: create
         working-directory: ${{ runner.temp }}
-        run: npx --yes create-next-app@latest --use-npm --example "$TEMPLATE_URL" "$PROJECT_NAME"
+        run: |
+          npx --yes create-next-app@latest --use-npm --skip-install --example "$TEMPLATE_URL" "$PROJECT_NAME"
+          cd "$PROJECT_NAME"
+          mise install
+          npm install
+          git add package-lock.json
+          git commit -m "Add package-lock.json"
 
         # All checks below run even if one of them fails, so every problem is reported in a single run
         # Pre-commit hook formats files, so if the template isn't formatted, first commit in a new project changes lines that have nothing to do with that commit
