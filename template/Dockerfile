@@ -2,11 +2,11 @@
 
 # Image that runs the app with Next.js standalone output (`output: "standalone"` in `next.config.ts`). See "Docker" in README.md.
 #
-# Environment variables:
-# - `NEXT_PUBLIC_*` variables are built into the code that runs in the browser, so set them as build arguments (see `ARG` below).
-#   Setting them only on the running container has no effect.
-# - Other variables are read by the server while it runs, so set them on the running container (for example `docker run -e NAME=value`).
-#   Never pass secrets as build arguments, because anyone with the image can read them.
+# Environment variables (details in "Environment variables in Docker" in README.md):
+# - Variables read during `next build` are build arguments (see `ARG` below): `NEXT_PUBLIC_*`, everything `next.config.ts` reads
+#   and everything server code of statically prerendered pages reads. Setting them only on the running container has no effect.
+# - Variables read by the server while it handles requests are set on the running container (for example `docker run -e NAME=value`).
+# - Never pass secrets as build arguments, because anyone with the image can read them. Use BuildKit secrets for secrets the build needs.
 # - `.env` and `.env*.local` files are not copied into the image (see `.dockerignore`).
 
 # ============================================
