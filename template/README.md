@@ -2,11 +2,37 @@ This is a [Next.js](https://nextjs.org/) project created with [Borealis Next.js 
 
 ## Requirements
 
-Make sure you have [Volta](https://volta.sh/) installed in order to automatically use proper Node.js and npm versions while working on the project.
-
-Exact versions used by this project are set in `volta` field in `package.json`. Minimum versions are also set in `devEngines` field for tools that don't support Volta. npm refuses to run if your Node.js version doesn't match it and warns you if your npm version doesn't.
-
 All commands in any of the documentation in this project are ran from this project root, unless specified otherwise!
+
+### Node.js and npm
+
+Node.js and npm versions are defined in one place, under `devEngines` in `package.json`. [mise](https://mise.jdx.dev/) reads them from there and installs them, both locally and in GitHub Actions.
+
+To set it up on your computer (only once, not for each project):
+
+1. [Install mise](https://mise.jdx.dev/installing-mise.html) and [activate it in your shell](https://mise.jdx.dev/installing-mise.html#shells).
+2. Allow mise to read versions from `package.json`, which it doesn't do by default:
+
+```bash
+mise settings add idiomatic_version_file_enable_tools node
+mise settings add idiomatic_version_file_enable_tools npm
+```
+
+3. Put [mise shims](https://mise.jdx.dev/dev-tools/shims.html) on your `PATH`, before any other Node.js installation such as Volta. Editors, Git clients and automatic installation need them. For example, with zsh, add this at the end of `~/.zshenv`:
+
+```bash
+export PATH="$HOME/.local/share/mise/shims:$PATH"
+```
+
+4. Open a new terminal and run this in the root of the project:
+
+```bash
+mise install
+```
+
+After that, the right versions are used automatically in this folder. When a version in `package.json` changes, mise installs the new one the next time you run `node` or `npm`.
+
+npm commands fail with `EBADDEVENGINES` when you use different versions. If that happens, check the setup above.
 
 ## Getting Started
 

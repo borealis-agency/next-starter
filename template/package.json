@@ -44,17 +44,14 @@
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "^26.15.0"
+      "version": "26.15.0",
+      "onFail": "error"
     },
     "packageManager": {
       "name": "npm",
-      "version": "^12.2.3",
-      "onFail": "warn"
+      "version": "12.2.3",
+      "onFail": "error"
     }
-  },
-  "volta": {
-    "node": "26.15.0",
-    "npm": "12.2.3"
   },
   "allowScripts": {
     "lefthook": true

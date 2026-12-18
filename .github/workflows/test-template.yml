@@ -1,6 +1,6 @@
 # Workflow that checks if the template works "out of the box". It does these steps:
 # 1. Setup Node.js and npm versions the template is using
-# 2. Create a new project from the template with create-next-app, the same way it is done with the command from `README.md`
+# 2. Create a new project from the template with create-next-app and install npm dependencies, the same way it is done with the commands from `README.md`
 # 3. Check formatting, run linting, run TypeScript type check and build the created project
 # 4. Check that none of these commands changed files that came with the template
 #
@@ -23,6 +23,8 @@ env:
   # Template is downloaded from GitHub the same way as it is for a real user, but from the commit that started this workflow instead of `main` branch
   # For pull requests this is the result of merging the pull request into its target branch
   TEMPLATE_URL: https://github.com/${{ github.repository }}/tree/${{ github.sha }}/template
+  # By default, mise doesn't read versions from package.json
+  MISE_IDIOMATIC_VERSION_FILE_ENABLE_TOOLS: node,npm
 
 jobs:
   test-template:
@@ -33,17 +35,12 @@ jobs:
         # Repo is checked out only to read Node.js and npm versions from `template/package.json`. Project itself is created from `TEMPLATE_URL`
       - uses: actions/checkout@v7
 
-        # Setup Node.js to be used inside this runner. Version is automatically read from `volta.node` field in `template/package.json`
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+        # Install Node.js and npm versions the template is using with mise (https://mise.jdx.dev/). Versions are read from `devEngines` field in `template/package.json`
+        # mise adds them to PATH for all steps below, so they are used outside of `template` folder too
+      - name: Setup Node.js and npm
+        uses: jdx/mise-action@v5
         with:
-          node-version-file: "template/package.json"
-          # Template doesn't have a lockfile, so there is nothing that npm cache could be based on
-          package-manager-cache: false
-
-        # Node.js comes with its own version of npm, so install the version the template is using (`volta.npm` field in `template/package.json`)
-      - name: Setup npm
-        run: npm install --global "npm@$(node --print "require('./template/package.json').volta.npm")"
+          working_directory: template
 
         # create-next-app makes the first Git commit in the created project. Without Git user that commit fails and the project is silently left without Git repo
       - name: Setup Git user
@@ -51,13 +48,20 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-        # Same command as in `README.md`, without `volta run` (Node.js and npm are already set up above) and with project name passed in, because there is nobody to type it in
+        # Same commands as in `README.md`, with project name passed in, because there is nobody to type it in
         # Project is created outside of the checked out repo, because create-next-app doesn't create Git repo inside of another Git repo
-        # This also installs npm dependencies
+        # `mise install` and `npm install` run inside the created project, so mise uses versions from its `package.json`
+        # create-next-app makes the first Git commit before dependencies are installed, so `package-lock.json` is committed afterwards, as `README.md` says
       - name: Create project from template
         id: create
         working-directory: ${{ runner.temp }}
-        run: npx --yes create-next-app@latest --use-npm --example "$TEMPLATE_URL" "$PROJECT_NAME"
+        run: |
+          npx --yes create-next-app@latest --use-npm --skip-install --example "$TEMPLATE_URL" "$PROJECT_NAME"
+          cd "$PROJECT_NAME"
+          mise install
+          npm install
+          git add package-lock.json
+          git commit -m "Add package-lock.json"
 
         # All checks below run even if one of them fails, so every problem is reported in a single run
         # Pre-commit hook formats files, so if the template isn't formatted, first commit in a new project changes lines that have nothing to do with that commit
