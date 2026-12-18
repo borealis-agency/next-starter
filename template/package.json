@@ -30,6 +30,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "babel-plugin-react-compiler": "1.0.0",
     "concurrently": "10.1.0",
     "lefthook": "2.3.3",
     "oxfmt": "0.83.0",
@@ -38,7 +39,7 @@
     "postcss": "8.5.35",
     "svg-sprite": "2.0.4",
     "tailwindcss": "4.3.5",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "devEngines": {
     "runtime": {
