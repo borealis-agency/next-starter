@@ -111,12 +111,62 @@ docker run --rm -p 3000:3000 my-app
 
 The image uses the same Node.js and npm versions as the project. mise installs them from `devEngines` in `package.json` during the build.
 
-Environment variables are set in two different ways, see the comment at the top of `Dockerfile`:
+### Environment variables in Docker
 
-- `NEXT_PUBLIC_*` variables are built into the code that runs in the browser, so pass them as build arguments: add an `ARG` for each one to `Dockerfile` and build with `docker build --build-arg NEXT_PUBLIC_API_URL=https://example.com -t my-app .`
-- Other variables are read by the server while it runs, so set them on the container: `docker run -e API_SECRET=... -p 3000:3000 my-app`. Never pass secrets as build arguments, because anyone with the image can read them.
+Some environment variables are read while the image is built and others while the app runs. Where a variable is used decides how it has to be set:
 
-`.env` and `.env*.local` files aren't copied into the image (see `.dockerignore`).
+| Variable is used in                                                    | How to set it                                                                    |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Code that runs in the browser (`NEXT_PUBLIC_*`)                        | Build argument                                                                   |
+| `next.config.ts`, including its `env` option                           | Build argument                                                                   |
+| Server code of a statically prerendered page                           | Build argument, or make the page dynamic (see below) and set it on the container |
+| Route handlers, server actions, `proxy.ts`, dynamically rendered pages | On the container                                                                 |
+| Secrets needed during the build                                        | BuildKit secret, never a build argument                                          |
+
+**Build arguments.** `NEXT_PUBLIC_*` variables and everything `next.config.ts` reads are built into the image during `next build`, so setting them only on the running container has no effect. Add an `ARG` for each one to the build stage of `Dockerfile` (there is a commented out example) and pass the value when building:
+
+```bash
+docker build --build-arg NEXT_PUBLIC_API_URL=https://api.example.com -t my-app .
+```
+
+Anyone with the image can read build arguments, so never use them for secrets.
+
+**On the container.** Variables that only the server reads while it runs are set when the container starts, so the same image works in every environment:
+
+```bash
+docker run -e API_SECRET=... -p 3000:3000 my-app
+```
+
+On hosting platforms, set them in the platform's environment settings instead.
+
+**Static pages are rendered during the build.** Next.js renders a page during `next build` unless it uses something that depends on the request (`next build` marks such pages with `○ (Static)`). If its server code reads `process.env.API_URL`, it reads the value from the build, where the variable isn't set, and the result is saved into the page. Setting the variable on the container later doesn't change that page. To read the variable when a request comes in, make the page dynamic with `connection()` ([Next.js docs](https://nextjs.org/docs/app/guides/environment-variables#runtime-environment-variables)):
+
+```tsx
+import { connection } from "next/server";
+
+export default async function Page() {
+  // Page is rendered for each request, so the variable is read from the running container
+  await connection();
+  const apiUrl = process.env.API_URL;
+  // ...
+}
+```
+
+Using `cookies()` or `headers()` makes the page dynamic too.
+
+**Secrets during the build.** If the build itself needs a secret (e.g. to prerender pages with data from an API, or to upload source maps), pass it as a [BuildKit secret](https://docs.docker.com/build/building/secrets/). It is available only to the command that uses it and isn't saved in the image. Mount it on the build command in `Dockerfile`:
+
+```dockerfile
+RUN --mount=type=secret,id=api_key,env=API_KEY npm run build
+```
+
+And pass it when building:
+
+```bash
+API_KEY=... docker build --secret id=api_key,env=API_KEY -t my-app .
+```
+
+**`.env` files.** `.env` and `.env*.local` files aren't copied into the image (see `.dockerignore`), because `next build` copies `.env` into standalone output and it would end up in the image. A committed `.env.production` with non-secret defaults is copied. The server uses its values for variables that aren't set on the container.
 
 ## AI coding assistants
 
