@@ -6,7 +6,7 @@ All commands in any of the documentation in this project are ran from this proje
 
 ### Node.js and npm
 
-Node.js and npm versions are defined in one place, under `devEngines` in `package.json`. [mise](https://mise.jdx.dev/) reads them from there and installs them, both locally and in GitHub Actions.
+Node.js and npm versions are defined in one place, under `devEngines` in `package.json`. [mise](https://mise.jdx.dev/) reads them from there and installs them locally, in GitHub Actions and in the Docker image.
 
 To set it up on your computer (only once, not for each project):
 
@@ -96,6 +96,27 @@ npm run typecheck
 Besides formatting the code, Oxfmt also sorts imports and Tailwind classes.
 
 Staged files are automatically formatted and application source code is linted before each commit. Linting and type checking run on each pull request as well.
+
+## Docker
+
+`Dockerfile` builds an image that runs the app with Next.js [standalone output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output) (`output: "standalone"` in `next.config.ts`). The image only has the Node.js server and files the app needs, without `node_modules` that are used only during development.
+
+```bash
+# Build the image
+docker build -t my-app .
+
+# Run it and open http://localhost:3000
+docker run --rm -p 3000:3000 my-app
+```
+
+The image uses the same Node.js and npm versions as the project. mise installs them from `devEngines` in `package.json` during the build.
+
+Environment variables are set in two different ways, see the comment at the top of `Dockerfile`:
+
+- `NEXT_PUBLIC_*` variables are built into the code that runs in the browser, so pass them as build arguments: add an `ARG` for each one to `Dockerfile` and build with `docker build --build-arg NEXT_PUBLIC_API_URL=https://example.com -t my-app .`
+- Other variables are read by the server while it runs, so set them on the container: `docker run -e API_SECRET=... -p 3000:3000 my-app`. Never pass secrets as build arguments, because anyone with the image can read them.
+
+`.env` and `.env*.local` files aren't copied into the image (see `.dockerignore`).
 
 ## AI coding assistants
 

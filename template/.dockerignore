@@ -1,0 +1,21 @@
+# Files that aren't sent to Docker when the image is built (see Dockerfile)
+
+# Installed and built inside the image. Local `node_modules` also has packages for your OS (e.g. sharp), which don't work in the image
+node_modules
+.next
+*.tsbuildinfo
+
+# `next build` copies `.env` into standalone output, so it would end up in the image. Set variables as described in Dockerfile instead
+.env
+.env*.local
+*.pem
+
+# Not needed for the build
+.git
+.github
+.vscode
+.packagehash
+npm-debug.log*
+.DS_Store
+Dockerfile
+.dockerignore
