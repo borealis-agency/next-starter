@@ -12,10 +12,10 @@ const nextConfig: NextConfig = {
   productionBrowserSourceMaps: false,
   experimental: {
     // Use Rust port of React Compiler that runs inside Turbopack, instead of Babel plugin (`babel-plugin-react-compiler` isn't needed)
+    // Works only with Turbopack: Next.js throws an error if `TURBOPACK` env variable isn't set when this config is loaded.
+    // `next dev` and `next build` set it, tools that load this config outside of Next.js need it set (see `generate:paths` script)
     // https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler
-    // Next.js throws an error if this option is enabled without Turbopack. `next dev` and `next build` set `TURBOPACK` env variable,
-    // but other tools that load this config (e.g. pathpida in `generate:paths` script) don't, so the option is enabled only when it is set
-    turbopackRustReactCompiler: Boolean(process.env.TURBOPACK),
+    turbopackRustReactCompiler: true,
   },
 };
 
